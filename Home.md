@@ -200,8 +200,22 @@ local callbackNameInvShown = libfilters:CreateCallbackName(LF_INVENTORY, true)
 --Makes: "LibFilters3-shown-1"
 
 --The callbackFunction you register to it needs to provide the following parameters:
---
-local function callbackFunctionForInvShown()
+--number filterType, refVar fragmentOrSceneOrControl, table lReferencesToFilterType, boolean isInGamepadMode, string stateStr
+--number filterType is the LF_* constantfor the panel currently shown/hidden
+--refVar fragmentOrSceneOrControl is the frament/scene/control which was used to do the isShown/isHidden check
+--table lReferencesToFilterType will contain additional reference variables used to do shown/hidden checks
+--boolean isInGamepadMode is true if we are in Gamepad input mode and false if in keyboard mode
+--string stateStr will be SCENE_SHOWN ("shown") if shon or SCENE_HIDDEN ("hidden") if hidden callback was fired
+
+local function callbackFunctionForInvShown(filterType, fragmentOrSceneOrControl, lReferencesToFilterType, isInGamepadMode, stateStr)
+  --Register your filterFunction here e.g. or do whatever is needed, like adding custom controls of your addon to the currently shown panel
+  if not libFilters:IsFilterRegistered(myAddonUniqueFilterTag, LF_INVENTORY) then
+    libFilters:RegisterFilter(myAddonUniqueFilterTag, LF_INVENTORY, filterFuncForPlayerInv)
+  end
+end
+local function callbackFunctionForInvHidden(filterType, fragmentOrSceneOrControl, lReferencesToFilterType, isInGamepadMode, stateStr)
+  --Unregister your filterFunction here e.g. or do whatever is needed, ikehiding custom controls of your addon at the currently hidden panel
+  libFilters:UnRegisterFilter(myAddonUniqueFilterTag, LF_INVENTORY)
 end
 
 --Registering this callbackname in your addon is done via the CALLBACK_MANAGER

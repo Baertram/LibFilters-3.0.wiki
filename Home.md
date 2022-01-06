@@ -166,7 +166,7 @@ You can use the API functions provided in LibFilters-3.0.lua, search for "BEGIN 
 # Example code
 The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items that are 
 -> See file /test/test.lua for more examples.
-<source lang="lua">
+```lua
 --Call at EVENT_ADD_ON_LOADED as the library, once added to your addon's manifest .txt file tag ## DependsOn: LibFilters-3.0, will be ready then (loaded dependency before your addon was loaded)
 --Initi the library and it's API
 local libFilters = LibFilters3
@@ -191,4 +191,4 @@ end
 --LibFilters will keep all registered filterFuctions active until you manually unregister them! So make sure to register and unregister them properly if not needed anymore
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
 --The callback name is 
-</source>
+```

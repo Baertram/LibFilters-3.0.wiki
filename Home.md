@@ -25,7 +25,7 @@ existing, and the flag to use the LF_FILTER_ALL fallback is enabled (boolean tru
 libFilters:SetFilterAllState(boolean newState)
 
 The filterType (LF_* constant) of the currently shown panel (see function libFilters:GetCurrentFilterTypeForInventory(inventoryType))
-will be stored at the "LibFilters3_filterType" (constant saved at "defaultLibFiltersAttributeToStoreTheFilterType")
+will be stored at the "LibFilters3_filterType" ("constants.defaultAttributeToStoreTheFilterType")
 attribute at the inventory/layoutData/scene/control involved for the filtering. See function libFilters:HookAdditionalFilter
 
 The registered filterFunctions will run as the inventories are refreshed/updated, either by internal update routines as
@@ -33,11 +33,10 @@ the inventory's "dirty" flag was set to true. Or via function SafeUpdateList (se
 ShouldAddItemToSlot function (some of them are overwriting vanilla UI source code in the file helpers.lua).
 LibFilters3 will use the inventory/fragment (normal hooks), or some special hooks (e.g. ENCHANTING -> OnModeUpdated) to
 add the LF* constant to the inventory/fragment/variables.
-With the addition of Gamepad support the special hoks like enchanting were even changed to use the gamepad scenes of
-enchanting as "object to store the" the .additionalFilter (constant saved at "defaultOriginalFilterAttributeAtLayoutData")
-entry for the LibFilters filter functions.
+With the addition of Gamepad support the special hooks like enchanting were even changed to use the gamepad scenes of
+enchanting as "object to store the" the .additionalFilter entry for the LibFilters filter functions.
 
-The filterFunctions will be placed at the inventory.additionalFilter entry, and will enhance existing functions, so
+The filterFunctions will be placed at the inventory/fragment/layoutData/control.additionalFilter ("constants.defaultAttributeToAddFilterFunctions") entry, and will enhance existing functions, so
 that filter funtions summarize (e.g. addon1 registers a "Only show stolen filter" and addon2 registers "only show level
 10 items filter" -> Only level 10 stolen items will be shown then).
 
@@ -45,15 +44,17 @@ The function InstallHelpers below will call special code from the file "helper.l
 variable(s) and function name(s) which LibFilters should "REPLACE" -> Means it will overwrite those functions to add
 the call to the LibFilters internal filterFunctions (e.g. at SMITHING crafting tables, function
 EnumerateInventorySlotsAndAddToScrollData -> ZOs vanilla UI code + usage of self.additionalFilter where Libfilters
-added it's filterFunctions).
+added it's filterFunctions) via the registered filterFunctions at .additionalFilter
 
+## Gamepad mode
 The files in the Gamepad folder define the custom fragments which were created for the Gamepad scenes to try to keep it
 similar to the keyboard fragments (as inventory shares the same PLAYER_INVENTORY variables for e.g. player inventory,
-bank/guild bank/house bank deposit, mail send and player2player trade there needs to be one unique object per panel to
-store the .additionalFilter entry. And this are the fragments in keyboard mode, and now custom fragemnts starting with
+bank/guild bank/house bank deposit, mail send and player2player trade) there needs to be one unique object per panel to
+store the .additionalFilter entry. And this are the fragments in keyboard mode, and now custom fragments starting with
 LIBFILTERS3_ in gamepad mode.
+These fragments will be added to vanilla gamepad scenes/fragments so they show/hide with them properly.
 
-## Important
+## Important - Library initialization
 You MUST call 
 <pre>
 LibFilters3:InitializeLibFilters()
@@ -61,6 +62,44 @@ LibFilters3:InitializeLibFilters()
 once in any of the addons that use LibFilters, at/after EVENT_ADD_ON_LOADED callback, to create the hooks and init the 
 library properly!
 
+# Filter functions
+Here is the mapping which filterId constant LF* uses which type of filter function: inventorySlot or bagdId & slotIndex
+Example filter functions:
+
+Filter function with inventorySlot
+local function FilterSavedItemsForSlot(inventorySlot)
+  return true  show the item in the list / false = hide item
+end
+
+Filter function with bagId and slotIndex (often used at crafting tables)
+local function FilterSavedItemsForBagIdAndSlotIndex(bagId, slotIndex)
+  return true  show the item in the list / false = hide item
+end
+ 
+All LF_ constants except the ones named below, e.g. LF_INVENTORY, LF_CRAFTBAG, LF_VENDOR_SELL
+are using the InventorySlot filter function!
+
+Filter function with bagId and slotIndex (most of them are crafting related ones)
+[LF_SMITHING_REFINE]                        = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_SMITHING_DECONSTRUCT]                   = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_SMITHING_IMPROVEMENT]                   = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_SMITHING_RESEARCH]                      = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_SMITHING_RESEARCH_DIALOG]               = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_JEWELRY_REFINE]                         = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_JEWELRY_DECONSTRUCT]                    = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_JEWELRY_IMPROVEMENT]                    = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_JEWELRY_RESEARCH]                       = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_JEWELRY_RESEARCH_DIALOG]                = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_ENCHANTING_CREATION]                    = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_ENCHANTING_EXTRACTION]                  = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_RETRAIT]                                = FilterSavedItemsForBagIdAndSlotIndex,
+[LF_ALCHEMY_CREATION]                       = FilterSavedItemsForBagIdAndSlotIndex,
+
+ See constants.lua -> table libFilters.constants.filterTypes.UsingBagIdAndSlotIndexFilterFunction and table
+ libFilters.constants.filterTypes.UsingInventorySlotFilterFunction
+ to dynamically determine the functionType to use. The following constants for the functionTypes exist:
+ libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_INVENTORYSLOT = 1
+ libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_BAGID_AND_SLOTINDEX = 2
 
 # Test
 Uncomment (remove the ##) the 2 files in the LibFilters-x.x.xt file to enable testing ingame:
@@ -107,44 +146,22 @@ You can specify a new global filterFunction from your addon to test the filterin
 /libfilterstest <OPTIONAL LF_filterTypeConstantToAddTheFilterFunctionFor> <globalFilterFunctionUsingBagIdAndSlotIndex> as parameters.
 If no 1st param <LF_filterTypeConstantToAddTheFilterFunctionFor> was given it will use LF_FILTER_ALL and register the <globalFilterFunctionUsingBagIdAndSlotIndex as parameter> filterFunction provided for all filterTypes in the test environment.
 
-# Filter functions
-Here is the mapping which filterId constant LF* uses which type of filter function: inventorySlot or bagdId & slotIndex
-Example filter functions:
+# Example usage
+You need to initialize the library once (See above "Library initialization").
+You need to create a filterFunction for your needs, using the correct parameters (inventorySlot, or bagid & slotIndex).
+You need to define a unique filtertAg for each filter, e.g. if your addon name is "MyAddonName1" then create a filterTag starting with your addon name, then an underscore "_", followed by a short description of the purpose and then add "-" and the LF_* constant of the filter as suffix: 
+"MyAddonName1_StolenOnlyInInv-1" if you want to only show stolen items in the inventory LF_INVENTORY.
+You need to register a filter in order to add the filterFunction to the .additionalFilter attribute of the filters to run.
+<pre>
+LibFilters3:RegisterFilter("MyAddonName1_StolenOnlyInInv-1", LF_INVENTORY, filterFunctionToUseUsingTheParametersNeededForLF_INVENTORY) </pre>
+You need to unregister a filter if it is not needed anymore!
+<pre>
+LibFilters3:UnregisterFilter("MyAddonName1_StolenOnlyInInv-1", LF_INVENTORY) </pre>
+You are responsible to unregister and register filters manually in your code! Libfiletrs is not going to add/remove and filterFunctions autoamtically. They stay registered until you unregister them, means they will stay active and filter items as long as you do not unregister the filterFunction!
+You need to check if a filter is registered already before registering/unregistering any by using LibFilters3:IsFilterRegistered(filterTag, filterType):
+<pre>if not LibFilters3:IsFilterRegistered("MyAddonName1_StolenOnlyInInv-1", LF_INVENTORY) then</pre>
 
-Filter function with inventorySlot
-local function FilterSavedItemsForSlot(inventorySlot)
-  return true  show the item in the list / false = hide item
-end
-
-Filter function with bagId and slotIndex (often used at crafting tables)
-local function FilterSavedItemsForBagIdAndSlotIndex(bagId, slotIndex)
-  return true  show the item in the list / false = hide item
-end
- 
-All LF_ constants except the ones named below, e.g. LF_INVENTORY, LF_CRAFTBAG, LF_VENDOR_SELL
-are using the InventorySlot filter function!
-
-Filter function with bagId and slotIndex (most of them are crafting related ones)
-[LF_SMITHING_REFINE]                        = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_SMITHING_DECONSTRUCT]                   = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_SMITHING_IMPROVEMENT]                   = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_SMITHING_RESEARCH]                      = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_SMITHING_RESEARCH_DIALOG]               = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_JEWELRY_REFINE]                         = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_JEWELRY_DECONSTRUCT]                    = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_JEWELRY_IMPROVEMENT]                    = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_JEWELRY_RESEARCH]                       = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_JEWELRY_RESEARCH_DIALOG]                = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_ENCHANTING_CREATION]                    = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_ENCHANTING_EXTRACTION]                  = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_RETRAIT]                                = FilterSavedItemsForBagIdAndSlotIndex,
-[LF_ALCHEMY_CREATION]                       = FilterSavedItemsForBagIdAndSlotIndex,
-
- See constants.lua -> table libFilters.constants.filterTypes.UsingBagIdAndSlotIndexFilterFunction and table
- libFilters.constants.filterTypes.UsingInventorySlotFilterFunction
- to dynamically determine the functionType to use. The following constants for the functionTypes exist:
- libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_INVENTORYSLOT = 1
- libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_BAGID_AND_SLOTINDEX = 2
+You can use the API functions provided in LibFilters-3.0.lua, search for "BEGIN LibFilters API functions BEGIN" and look below that tag, until "END LibFilters API functions END"
 
 # Example code
 The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items that are 

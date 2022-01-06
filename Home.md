@@ -1,5 +1,6 @@
 # LibFilters
 **An Elder Scrolls Online library to filter your items at the different inventories**
+
 Current version: 3, last updated: 2022-01-06
 
 This library is used to filter inventory items (show/hide) at the different panels/inventories -> LibFilters uses the

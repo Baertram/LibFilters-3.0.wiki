@@ -1,6 +1,7 @@
 # API functions of LibFilters
 
 ## Filter types
+```lua
 --Returns number the minimum possible filteType
 function libFilters:GetMinFilterType()
 
@@ -48,9 +49,10 @@ function libFilters:GetCurrentFilterType()
 --filterType without being at a crafting table).
 -- returns number LF*_filterType
 function libFilters:GetFilterTypeRespectingCraftType(filterTypeSource, craftType)
-
+```
 
 ## Filter check and un/register
+```lua
 --Check if a filterFunction at the String filterTag and OPTIONAL number filterType is already registered
 --Returns boolean true if registered already, false if not
 function libFilters:IsFilterRegistered(filterTag, filterType)
@@ -93,10 +95,10 @@ function libFilters:RegisterFilterIfUnregistered(filterTag, filterType, filterCa
 --You manually need to handle the update via libFilters:RequestUpdate(filterType) where needed
 --Returns true if any filter function was unregistered
 function libFilters:UnregisterFilter(filterTag, filterType)
-
+```
 
 ## Filter callback functions
-
+```lua
 --Get the callback function of the String filterTag and number filterType
 --Returns function filterCallbackFunction(inventorySlot_Or_BagIdAtCraftingTables, OPTIONAL slotIndexAtCraftingTables)
 function libFilters:GetFilterCallback(filterTag, filterType)
@@ -163,9 +165,10 @@ function libFilters:GetUpdaterCallback(updaterName)
 -- Get the updater function used for updating/refresh of the inventories etc., by help of a number filterType
 -- returns nilable:function updaterFunction(OPTIONAL filterType)
 function libFilters:GetFilterTypeUpdaterCallback(filterType)
-
+```
 
 ##  API to get library internal tables, variables and other constants
+```lua
 -- Get constants used within keyboard filter hooks etc.
 -- returns table keyboardConstants
 function libFilters:GetKeyboardConstants()
@@ -184,9 +187,10 @@ function libFilters:GetLogger()
 -- Get the LibFilters helpers table
 -- returns table helpers
 function libFilters:GetHelpers()
-
+```
 
 ## API to get reference (controls/scenes/fragments/userdata/inventories) which contain the libFilters filterType
+```lua
 -- Get reference (inventory, layoutData, scene, fragment, control, etc.) where the number filterType was assigned to, and
 --it's filterFunction was added to the constant "defaultOriginalFilterAttributeAtLayoutData" (.additionalFilter)
 -- returns table referenceVariablesOfLF_*filterType { [NumericalNonGapIndex e.g.1] = inventory/layoutData/scene/control/userdata/etc., [2] = inventory/layoutData/scene/control/userdata/etc., ... }
@@ -199,9 +203,10 @@ function libFilters:GetFilterTypeReferences(filterType, isInGamepadMode)
 -- returns table currentlyShownReferenceVariablesOfLF_*filterType { [1] = control/scene/userdata/inventory number, [2] = control/scene/userdata/inventory number, ... },
 --		   number filterType
 function libFilters:GetCurrentFilterTypeReference(filterType, isInGamepadMode)
-
+```
 
 ##  API to check if controls/scenes/fragments/userdata/inventories are shown
+```lua
 --Is the inventory control shown
 --returns boolean isShown
 --NILABLE control gamepadList (category or item list of the gamepad inventory, which is currently shown)
@@ -283,9 +288,10 @@ function libFilters:IsEnchantingShown(enchantingMode)
 -- alchemy mode must be set at the alchemy panel, if it is shown, to return true
 --return boolean isShown, number alchemyMode, userdata/control/scene/fragment whatHasBeenDetectedToBeShown
 function libFilters:IsAlchemyShown(alchemyMode)
-
+```
 
 ##  Special API
+```lua
 --Will set the keyboard research panel's indices "from" and "to" to filter the items which do not match to the selected
 --indices
 --Used in addon AdvancedFilters UPDATED e.g. to filter the research panel LF_SMITHING_RESEARCH/LF_JEWELRY_RESEARCH in
@@ -297,11 +303,13 @@ function libFilters:SetResearchLineLoopValues(fromResearchLineIndex, toResearchL
 --e.g. LF_MAIL_SEND, LF_TRADE, LF_GUILDSTORE_SELL, LF_GUILDBANK_DEPOSIT, LF_BANK_DEPOSIT, LF_HOUSE_BANK_DEPOSIT
 --Will return boolean true if CBE is enabled and a supported parent filterType panelis shown. Else returns false
 function libFilters:IsCraftBagExtendedParentFilterType(filterTypesToCheck)
-
+```
 
 ## Callback API
+```lua
 --Create the callbackname for a libFilters filterPanel shown/hidden callback
 --number filterType needs to be a valid LF_* filterType constant
 --boolean isShown true means SCENE_SHOWn will be used, and false means SCENE_HIDDEN will be used for the callbackname
 --Returns String callbackNameGenerated
 function libFilters:CreateCallbackName(filterType, isShown)
+```

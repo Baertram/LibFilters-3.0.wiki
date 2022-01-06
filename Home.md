@@ -105,7 +105,9 @@ You will be able to use the slash command
 <pre>
 /lftestfilters OPTIONAL LF_filterTypeConstantToAddTheFilterFunctionFor OPTIONAL globalFilterFunctionUsingBagIdAndSlotIndex
 </pre>
-to show the testing UI. It will allow you to click the given filterTypes in a list to enable/disable their filters. Click the buttons at the test UI to register/unregister the filters selected (refresh button). The panels using these registered filterTypes' filterFunction will filter with a standard filterFunction then which will do some itemType and quality checks, or stackCount checks:
+to show the testing UI. It will allow you to click the given filterTypes in a selection list (upper list (1)) to add their filters to the enabled list (lower list (2)). Click the buttons at the top list. 
+![LibFilters test UI](https://i.imgur.com/95X9bBW.png)
+Selected ones (3) will be enabled. Click the "apply" button to add them to the lower list. The panels using these registered filterTypes' filterFunction will filter with a standard filterFunction then which will do some itemType and quality checks, or stackCount checks:
 <pre>
 local function defaultFilterFunction(bagId, slotIndex, stackCount)
 	local itemType, specializedItemType = GetItemType(bagId, slotIndex)

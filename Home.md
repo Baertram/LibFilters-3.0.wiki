@@ -1,10 +1,9 @@
-# LibFilters
-
-## [Wording / Glossary]
+# [Wording / Glossary]
 -filterTag = The string defined by an addon to uniquely describe and reference the filter in the internal tables
 (e.g. "addonName1FilterForInventory")
 -filterType (or libFiltersFilterType) = The LF_* constant of the filter, describing the panel where it will be filtered (e.g. LF_INVENTORY)
 
+# LibFilters
 This library is used to filter inventory items (show/hide) at the different panels/inventories -> LibFilters uses the
 term "filterType" for the different filter panels. Each filterType is represented by the help of a number constant
 starting with LF_<panelName> (e.g. LF_INVENTORY, LF_BANK_WITHDRAW), which is used to add filterFunctions of different
@@ -50,7 +49,7 @@ You need to call LibFilters3:InitializeLibFilters() once in any of the addons th
 create the hooks and init the library properly!
 
 
-## [Example filter functions]
+# [Example filter functions]
 Here is the mapping which filterId constant LF* uses which type of filter function: inventorySlot or bagdId & slotIndex
 Example filter functions:
 

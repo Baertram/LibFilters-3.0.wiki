@@ -10,7 +10,8 @@ function libFilters:GetMinFilterType()
 function libFilters:GetMaxFilterType()
 
 --Set the state of the LF_FILTER_ALL "fallback" filter possibilities.
---If boolean newState is enabled: function runFilters will also check for LF_FILTER_ALL filter functions and run them
+--If boolean newState is enabled: function runFilters will also check for LF_FILTER_ALL filter functions and run them:
+--If the filterType passed to runfilters function got no registered filterTags with filterFunctions, the LF_FILTER_ALL "fallback" will be checked (if existing and enabled via this API function) and be run!
 --If boolean newState is disabled: function runFilters will NOT use LF_FILTER_ALL fallback functions
 function libFilters:SetFilterAllState(newState)
 

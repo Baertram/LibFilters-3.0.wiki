@@ -1,7 +1,11 @@
 # LibFilters (Current version: 3)
 **An Elder Scrolls Online library to filter your items at the different inventories**
+
 This library is used to filter inventory items (show/hide) at the different panels/inventories -> LibFilters uses the
-term "filterType" for the different filter panels. Each filterType is represented by the help of a number constant
+term "filterType" for the different inventories (also called filterPanels).
+Check the wording/glossary Wiki page for more descriptions.
+
+Each filterType is represented by the help of a number constant
 starting with LF_<panelName> (e.g. LF_INVENTORY, LF_BANK_WITHDRAW), which is used to add filterFunctions of different
 adddons to this inventory. See table libFiltersFilterConstants for the value = "filterPanel name" constants.
 The number of the constant increases by 1 with each new added constant/panel.

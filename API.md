@@ -6,7 +6,7 @@
 function libFilters:GetMinFilterType()
 
 
---Returns number the maxium possible filterType
+--Returns number the maximum possible filterType
 function libFilters:GetMaxFilterType()
 
 --Set the state of the LF_FILTER_ALL "fallback" filter possibilities.

@@ -1,8 +1,6 @@
 # API functions of LibFilters
 
---**********************************************************************************************************************
--- Filter types
---**********************************************************************************************************************
+## Filter types
 --Returns number the minimum possible filteType
 function libFilters:GetMinFilterType()
 
@@ -52,9 +50,7 @@ function libFilters:GetCurrentFilterType()
 function libFilters:GetFilterTypeRespectingCraftType(filterTypeSource, craftType)
 
 
---**********************************************************************************************************************
--- Filter check and un/register
---**********************************************************************************************************************
+## Filter check and un/register
 --Check if a filterFunction at the String filterTag and OPTIONAL number filterType is already registered
 --Returns boolean true if registered already, false if not
 function libFilters:IsFilterRegistered(filterTag, filterType)

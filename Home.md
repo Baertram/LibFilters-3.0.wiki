@@ -190,5 +190,9 @@ end
 --At any time the filter should not be applied anymore (e.g. as the inventory LF_INVENTORY hides) you need to unregister the filter again.
 --LibFilters will keep all registered filterFuctions active until you manually unregister them! So make sure to register and unregister them properly if not needed anymore
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
---The callback name is 
+--The callback name is build by the library prefix "LibFilters3-" (constant provided is LibFilters3.globalLibName) followed by the state of the filterPanel as the callback fires (can be either the constant SCENE_SHOWN or SCENE_HIDDEN), followed by "-" and the suffix is the filterType constant of the panel.
+e.g. for LF_INVENTORY shown it would be
+<pre>
+local callbackName = string.format("%s-%s-%s", libFilters.globalLibName, SCENE_SHOWN, LF_INVENTORY) --Makes: "LibFilters3-shown-1"
+</pre>
 ```

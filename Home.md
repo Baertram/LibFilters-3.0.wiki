@@ -3,7 +3,7 @@
 The string defined by an addon to uniquely describe and reference the filter in the internal tables
 (e.g. "addonName1FilterForInventory"). Often the filterType (see bwlow) constant will be concatenated with a prefixed "-" at the end of the filterTag to identify the filterTag's filterType, e.g. "addonName1FilterForInventory-" .. tostring(LF_INVENTORY) -> "addonName1FilterForInventory-1"
 ## filterType
-Also libFiltersFilterType or LF_*constant: The LF_* constant of the filter, describing the panel where it will be filtered (e.g. LF_INVENTORY for Player Inventory)
+Also libFiltersFilterType or LF_*constant: The LF_* number constant of the filter, describing the panel where it will be filtered (e.g. LF_INVENTORY for Player Inventory). LF_INVENTORY is number 1 and each other constant increases the number by 1. Never change those constants or exisitng addons will fail/break!
 ## filterPanel
 Basically this is the scene/fragment/control/environment shown where the filterType is used. Player inventory si the panel for LF_INVENTORY
 ## filterReference

@@ -221,12 +221,3 @@ end
 --Registering this callbackname in your addon is done via the CALLBACK_MANAGER
 CALLBACK_MANAGER:RegisterCallback(callbackNameInvShown, callbackFunctionForInvShown)
 ```
-
-# Addons using LibFilters
-AdvancedFilters
-FCOItemSaver
-FCOCraftFilter
-HarvensStolenFilters
-HideBoundItems
-ItemSaver
-NTakLootNSteal

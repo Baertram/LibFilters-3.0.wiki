@@ -47,9 +47,13 @@ bank/guild bank/house bank deposit, mail send and player2player trade there need
 store the .additionalFilter entry. And this are the fragments in keyboard mode, and now custom fragemnts starting with
 LIBFILTERS3_ in gamepad mode.
 
-## [Important]
-You need to call LibFilters3:InitializeLibFilters() once in any of the addons that use LibFilters, to
-create the hooks and init the library properly!
+## Important
+You MUST call 
+<pre>
+LibFilters3:InitializeLibFilters()
+</pre>
+once in any of the addons that use LibFilters, at/after EVENT_ADD_ON_LOADED callback, to create the hooks and init the 
+library properly!
 
 
 # Test

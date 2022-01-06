@@ -62,7 +62,7 @@ LibFilters3:InitializeLibFilters()
 once in any of the addons that use LibFilters, at/after EVENT_ADD_ON_LOADED callback, to create the hooks and init the 
 library properly!
 
-# Filter functions
+## Filter functions
 Here is the mapping which filterId constant LF* uses which type of filter function: inventorySlot or bagdId & slotIndex
 Example filter functions:
 
@@ -101,7 +101,7 @@ Filter function with bagId and slotIndex (most of them are crafting related ones
  libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_INVENTORYSLOT = 1
  libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_BAGID_AND_SLOTINDEX = 2
 
-# Test
+## Test
 Uncomment (remove the ##) the 2 files in the LibFilters-x.x.xt file to enable testing ingame:
 ```
 ## test/test.lua
@@ -146,7 +146,7 @@ You can specify a new global filterFunction from your addon to test the filterin
 /libfilterstest <OPTIONAL LF_filterTypeConstantToAddTheFilterFunctionFor> <globalFilterFunctionUsingBagIdAndSlotIndex> as parameters.
 If no 1st param <LF_filterTypeConstantToAddTheFilterFunctionFor> was given it will use LF_FILTER_ALL and register the <globalFilterFunctionUsingBagIdAndSlotIndex as parameter> filterFunction provided for all filterTypes in the test environment.
 
-# Example usage
+## Example usage
 You need to initialize the library once (See above "Library initialization").
 You need to create a filterFunction for your needs, using the correct parameters (inventorySlot, or bagid & slotIndex).
 You need to define a unique filtertAg for each filter, e.g. if your addon name is "MyAddonName1" then create a filterTag starting with your addon name, then an underscore "_", followed by a short description of the purpose and then add "-" and the LF_* constant of the filter as suffix: 
@@ -163,7 +163,7 @@ You need to check if a filter is registered already before registering/unregiste
 
 You can use the API functions provided in LibFilters-3.0.lua, search for "BEGIN LibFilters API functions BEGIN" and look below that tag, until "END LibFilters API functions END"
 
-# Example code
+### Example code
 The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items that are 
 -> See file /test/test.lua for more examples.
 ```lua

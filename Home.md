@@ -49,7 +49,52 @@ You need to call LibFilters3:InitializeLibFilters() once in any of the addons th
 create the hooks and init the library properly!
 
 
-# [Example filter functions]
+# Test
+Uncomment (remove the ##) the 2 files in the LibFilters-x.x.xt file to enable testing ingame:
+```
+## test/test.lua
+## test/test.xml
+```
+
+You will be able to use the slash command
+<pre>
+/libfilterstest <OPTIONAL LF_filterTypeConstantToAddTheFilterFunctionFor> <OPTIONAL globalFilterFunctionUsingBagIdAndSlotIndex>
+</pre>
+to show the testing UI. It will allow you to click the given filterTypes in a list to enable/disbale their filters. Click the buttons at the test UI to register/unregister the filters selected (refresh button). The panels using these registered filterTypes' filterFunction will filter with a standard filterFunction then which will do some itemType and quality checks, or stackCount checks:
+<pre>
+local function defaultFilterFunction(bagId, slotIndex, stackCount)
+	local itemType, specializedItemType = GetItemType(bagId, slotIndex)
+	local quality = GetItemQuality(bagId, slotIndex)
+
+	if itemType == ITEMTYPE_ENCHANTING_RUNE_ASPECT then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE
+	elseif itemType == ITEMTYPE_BLACKSMITHING_BOOSTER then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE
+	elseif itemType == ITEMTYPE_CLOTHIER_BOOSTER then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE
+	elseif itemType == ITEMTYPE_JEWELRYCRAFTING_BOOSTER then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE
+	elseif itemType == ITEMTYPE_WOODWORKING_BOOSTER then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE
+	elseif itemType == ITEMTYPE_WEAPON or itemType == ITEMTYPE_ARMOR then
+		return quality < ITEM_FUNCTIONAL_QUALITY_ARCANE and not IsItemPlayerLocked(bagId, slotIndex) and
+			GetItemActorCategory(bagId, slotIndex) ~= GAMEPLAY_ACTOR_CATEGORY_COMPANION
+	elseif itemType == ITEMTYPE_POISON_BASE or itemType == ITEMTYPE_POTION_BASE or itemType == ITEMTYPE_REAGENT then
+		return stackCount > 100
+	end
+
+	if quality > ITEM_FUNCTIONAL_QUALITY_ARCANE then
+		return false
+	end
+	return stackCount > 1
+end
+</pre>
+
+You can specify a new global filterFunction from your addon to test the filtering by providing them via the slash command 
+/libfilterstest <OPTIONAL LF_filterTypeConstantToAddTheFilterFunctionFor> <globalFilterFunctionUsingBagIdAndSlotIndex> as parameters.
+If no 1st param <LF_filterTypeConstantToAddTheFilterFunctionFor> was given it will use LF_FILTER_ALL and register the <globalFilterFunctionUsingBagIdAndSlotIndex as parameter> filterFunction provided for all filterTypes in the test environment.
+
+# Example filter functions
 Here is the mapping which filterId constant LF* uses which type of filter function: inventorySlot or bagdId & slotIndex
 Example filter functions:
 
@@ -87,3 +132,33 @@ Filter function with bagId and slotIndex (most of them are crafting related ones
  to dynamically determine the functionType to use. The following constants for the functionTypes exist:
  libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_INVENTORYSLOT = 1
  libFilters.constants.LIBFILTERS_FILTERFUNCTIONTYPE_BAGID_AND_SLOTINDEX = 2
+
+# Example code
+The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items that are 
+-> See file /test/test.lua for more examples.
+<source lang="lua">
+--Call at EVENT_ADD_ON_LOADED as the library, once added to your addon's manifest .txt file tag ## DependsOn: LibFilters-3.0, will be ready then (loaded dependency before your addon was loaded)
+--Initi the library and it's API
+local libFilters = LibFilters3
+libFilters:InitializeLibFilters()
+
+local myAddonUniqueFilterTag = "MyAddonName_FilterForFilterType" .. tostring(LF_INVENTORY)
+
+--The filterFunction for the inventory, using inventorySlot as parameter. Check documentation "Example filter functions" above to see which filterType uses which parameters for the filterFunctions
+--This filterFunction checks if the items are bound and hides them then
+local filterFuncForPlayerInv(inventorySlot)
+  local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(inventorySlot)
+  local itemLink = GetItemLink(bagId, slotIndex)
+  return IsItemLinkBound(itemLink)
+end
+
+--Register a filterFunction to player inventory
+if not libFilters:IsFilterRegistered(myAddonUniqueFilterTag, LF_INVENTORY) then
+  libFilters:RegisterFilter(myAddonUniqueFilterTag, LF_INVENTORY, filterFuncForPlayerInv)
+end
+
+--At any time the filter should not be applied anymore (e.g. as the inventory LF_INVENTORY hides) you need to unregister the filter again.
+--LibFilters will keep all registered filterFuctions active until you manually unregister them! So make sure to register and unregister them properly if not needed anymore
+--The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
+--The callback name is 
+</source>

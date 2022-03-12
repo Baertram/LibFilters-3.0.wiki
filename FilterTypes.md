@@ -40,3 +40,7 @@ Last updated: 2022-01-06
 	 [38]  	= "LF_INVENTORY_QUEST",
 	 [39]  	= "LF_INVENTORY_COMPANION",
 ```
+
+**Attention:**
+_Universal Deconstruction_ got NO dedicated filterType!
+It will reuse the existing LF_SMITHING_DECONSTRUCT, LF_JEWELRY_DECONSTRUCT and LF_ENCHANTING_EXTRACTION depending on the currently selected tab at the universal deconstruction UI.

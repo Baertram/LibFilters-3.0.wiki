@@ -73,6 +73,7 @@ All LF_ constants except the ones named below, e.g. LF_INVENTORY, LF_CRAFTBAG, L
 are using the InventorySlot filter function!
 
 Filter function with bagId and slotIndex (most of them are crafting related ones)
+```
 [LF_SMITHING_REFINE]                        = FilterSavedItemsForBagIdAndSlotIndex,
 [LF_SMITHING_DECONSTRUCT]                   = FilterSavedItemsForBagIdAndSlotIndex,
 [LF_SMITHING_IMPROVEMENT]                   = FilterSavedItemsForBagIdAndSlotIndex,
@@ -87,7 +88,7 @@ Filter function with bagId and slotIndex (most of them are crafting related ones
 [LF_ENCHANTING_EXTRACTION]                  = FilterSavedItemsForBagIdAndSlotIndex,
 [LF_RETRAIT]                                = FilterSavedItemsForBagIdAndSlotIndex,
 [LF_ALCHEMY_CREATION]                       = FilterSavedItemsForBagIdAndSlotIndex,
-
+```
  See constants.lua -> table libFilters.constants.filterTypes.UsingBagIdAndSlotIndexFilterFunction and table
  libFilters.constants.filterTypes.UsingInventorySlotFilterFunction
  to dynamically determine the functionType to use. The following constants for the functionTypes exist:

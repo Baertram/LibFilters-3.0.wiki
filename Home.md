@@ -150,9 +150,37 @@ If no 1st param LF_filterTypeConstantToAddTheFilterFunctionFor was given it will
 **Attention: Your filterFunction passed in needs to use bagId and slotIndex for ALL filterTypes!**<br>
 It does not differ between inventorySlot or bagId & slotIndex as normal filterFunctions do!
 
+
+
 ## Callbacks
 LibFilters provides callbacks that fire as a panel is shown/hidden. The test UI shows you as this happens e.g.
 You can register your own callback's callback function to run as the callback fires. The callbacks that can fire use the ESO scene callback shown/hidden constants SCENE_SHOWN and SCENE_HIDDEN (allthough not all callbacks for keyboard/gamepad mode will use scenes. They can depend on multiple different scenes/fragments/controls or even custom code).
+
+You need a unique callback name (e.g. starting with your addonName and then the LibFilters filterType constant LF_* you want to register the callback with, followed by a string like SHOWN or HIDDEN (which the constants SCENE_SHOWN and SCENE_HIDDEN provide).
+You need to use the API function to create such a unique callback name first.
+<pre>
+--Create the callbackname for a libFilters filterPanel shown/hidden callback
+--number filterType needs to be a valid LF_* filterType constant
+--boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
+--Returns String callbackNameGenerated
+-->e.g. "LibFilters3-<yourAddonName>-shown-1" for SCENE_SHOWN and filterType LF_INVENTORY of addon <yourAddonName>
+libfilters:CreateCallbackName(yourAddonName, filterType, isShown)
+</pre>
+After that you need to register this callbackname in your addon via the CALLBACK_MANAGER of ESO:
+<pre>
+CALLBACK_MANAGER:RegisterCallback(<callbackNameCreatedByLibFiltersAPI CreateCallbackName>, <yourCallbackFunctionForPanelShownOrHidden>)
+</pre>
+
+The callback function <yourCallbackFunctionForPanelShownOrHidden> you will use for panel shown or panel hidden usess the following parameters:
+<pre>
+callbackName String: Your callbackName used, created via API function libfilters:CreateCallbackName 
+filterType Number: The LibFilzetrs filterType constant LF_* used
+stateStr String: SCENE_SHOWN "shown" or SCENE_HIDDEN "hidden" depending on the callback's purpose (OnShown, or OnHidden)
+isInGamepadMode Boolean: true if currently ingamepad mode, else it will be false
+fragmentOrSceneOrControl userdata/control/fragment/scene: The userdate/control/fragment/scene reference variable that the callback was registered to
+lReferencesToFilterType table: Table of reference controls/userdata/fragments/scenes that the callback provides
+isUniversalDeconPanelShownNow Boolean: Will be true if the callback was raised at the Universal Deconstruction panel. This is needed as the filterTypes LF_SMITHING_DECONSTRUCT, LF_JEWELRY_DECONSTRUCT and LF_ENCHANTING_EXTRACT are re-used at the Universal Deconstruction panel, and at the normal relating panels! At teh UniversalDecon panel the value will be true, at the normal crafting station panels it will be false. That way you are able to distinguish the callback -> the panels.
+</pre>
 
 
 
@@ -201,8 +229,7 @@ end
 --At any time the filter should not be applied anymore (e.g. as the inventory LF_INVENTORY hides) you need to unregister the filter again.
 --LibFilters will keep all registered filterFuctions active until you manually unregister them! So make sure to register and unregister them properly if not needed anymore
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
---The callback name is build by the library prefix "LibFilters3-" (constant provided is LibFilters3.globalLibName) followed by the state of the
---filterPanel as the callback fires (can be either the constant SCENE_SHOWN or SCENE_HIDDEN), followed by "-" and the suffix is the filterType constant
+--The callback name is build by the library prefix "LibFilters3-" (constant provided is LibFilters3.globalLibName) followed by <yourAddonName> and another "-", followed by the state of the filterPanel as the callback fires (can be either the constant SCENE_SHOWN or SCENE_HIDDEN), followed by "-" and the suffix is the filterType constant
 --of the panel.
 --The library provides the API function libfilters:CreateCallbackName(filterType, isShown) to generate the callback name for you. isShown is a boolean. 
 --if true SCENE_SHOWN will be used, if false SCENE_HIDDEN will be used.

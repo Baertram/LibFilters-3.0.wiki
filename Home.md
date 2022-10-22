@@ -150,6 +150,12 @@ If no 1st param LF_filterTypeConstantToAddTheFilterFunctionFor was given it will
 **Attention: Your filterFunction passed in needs to use bagId and slotIndex for ALL filterTypes!**<br>
 It does not differ between inventorySlot or bagId & slotIndex as normal filterFunctions do!
 
+## Callbacks
+LibFilters provides callbacks that fire as a panel is shown/hidden. The test UI shows you as this happens e.g.
+You can register your own callback's callback function to run as the callback fires. The callbacks that can fire use the ESO scene callback shown/hidden constants SCENE_SHOWN and SCENE_HIDDEN (allthough not all callbacks for keyboard/gamepad mode will use scenes. They can depend on multiple different scenes/fragments/controls or even custom code).
+
+
+
 ## Example usage
 You need to initialize the library once (See above "Library initialization").
 You need to create a filterFunction for your needs, using the correct parameters (inventorySlot, or bagid & slotIndex).
@@ -165,10 +171,11 @@ You are responsible to unregister and register filters manually in your code! Li
 You need to check if a filter is registered already before registering/unregistering any by using LibFilters3:IsFilterRegistered(filterTag, filterType):
 <pre>if not LibFilters3:IsFilterRegistered("MyAddonName1_StolenOnlyInInv-1", LF_INVENTORY) then</pre>
 
+
 You can use the API functions provided in LibFilters-3.0.lua, search for "BEGIN LibFilters API functions BEGIN" and look below that tag, until "END LibFilters API functions END"
 
 ### Example code
-The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items that are 
+The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items which are bound.
 -> See file /test/test.lua for more examples.
 ```lua
 --Call at EVENT_ADD_ON_LOADED as the library, once added to your addon's manifest .txt file tag ## DependsOn: LibFilters-3.0, will be ready then (loaded dependency before your addon was loaded)
@@ -224,3 +231,4 @@ end
 --Registering this callbackname in your addon is done via the CALLBACK_MANAGER
 CALLBACK_MANAGER:RegisterCallback(callbackNameInvShown, callbackFunctionForInvShown)
 ```
+

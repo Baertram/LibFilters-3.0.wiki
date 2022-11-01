@@ -1,7 +1,7 @@
 # LibFilters
 **An Elder Scrolls Online library to filter your items at the different inventories**
 
-Current version: 3, last updated: 2022-10-22
+Current version: 3, last updated: 2022-11-01
 
 This library is used to filter inventory items (show/hide) at the different panels/inventories -> LibFilters uses the
 term "filterType" for the different inventories (also called filterPanels).
@@ -233,10 +233,10 @@ end
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
 --The callback name is build by the library prefix "LibFilters3-" (constant provided is LibFilters3.globalLibName) followed by <yourAddonName> and another "-", followed by the state of the filterPanel as the callback fires (can be either the constant SCENE_SHOWN or SCENE_HIDDEN), followed by "-" and the suffix is the filterType constant
 --of the panel.
---The library provides the API function libfilters:CreateCallbackName(filterType, isShown) to generate the callback name for you. isShown is a boolean. 
+--The library provides the API function libfilters:CreateCallbackName(uniqueAddonName, filterType, isShown) to generate the callback name for you. isShown is a boolean. 
 --if true SCENE_SHOWN will be used, if false SCENE_HIDDEN will be used.
 --e.g. for LF_INVENTORY shown it would be
-local callbackNameInvShown = libfilters:CreateCallbackName(LF_INVENTORY, true)
+local callbackNameInvShown = libfilters:CreateCallbackName("MyUniqueAddonName", LF_INVENTORY, true)
 --Makes: "LibFilters3-shown-1"
 
 --The callbackFunction you register to it needs to provide the following parameters in the following order:

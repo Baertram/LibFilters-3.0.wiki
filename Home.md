@@ -168,9 +168,9 @@ libfilters:CreateCallbackName(yourAddonName, filterType, isShown)
 </pre>
 After that you need to register this callbackname in your addon via the CALLBACK_MANAGER of ESO:
 <pre>
-CALLBACK_MANAGER:RegisterCallback(<callbackNameCreatedByLibFiltersAPI CreateCallbackName>, <yourCallbackFunctionForPanelShownOrHidden>)
+CALLBACK_MANAGER:RegisterCallback(callbackNameCreatedByLibFiltersAPI, yourCallbackFunctionForPanelShownOrHidden)
 </pre>
-
+The <callbackNameCreatedByLibFiltersAPI> is the name you have created via API function libfilters:CreateCallbackName, for the show or hide callback of your addon's LF* constant!
 The callback function <yourCallbackFunctionForPanelShownOrHidden> you will use for panel shown or panel hidden usess the following parameters:
 <pre>
 callbackName String: Your callbackName used, created via API function libfilters:CreateCallbackName 

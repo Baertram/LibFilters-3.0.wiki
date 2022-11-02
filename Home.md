@@ -164,16 +164,16 @@ You need to use the API function to create such a unique callback name first.
 --boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
 --Returns String callbackNameGenerated
 -->e.g. "LibFilters3-<yourAddonName>-shown-1" for SCENE_SHOWN and filterType LF_INVENTORY of addon <yourAddonName>
-libfilters:CreateCallbackName(yourAddonName, filterType, isShown)
+libFilters:RegisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab, raiseBeforeOtherAddonsCallbackName)
 </pre>
 After that you need to register this callbackname in your addon via the CALLBACK_MANAGER of ESO:
 <pre>
 CALLBACK_MANAGER:RegisterCallback(callbackNameCreatedByLibFiltersAPI, yourCallbackFunctionForPanelShownOrHidden)
 </pre>
-The <callbackNameCreatedByLibFiltersAPI> is the name you have created via API function libfilters:CreateCallbackName, for the show or hide callback of your addon's LF* constant!
+The <callbackNameCreatedByLibFiltersAPI> is the name you have created via API function libfilters:RegisterCallbackName, for the show or hide callback of your addon's LF* constant!
 The callback function <yourCallbackFunctionForPanelShownOrHidden> you will use for panel shown or panel hidden usess the following parameters:
 <pre>
-callbackName String: Your callbackName used, created via API function libfilters:CreateCallbackName 
+callbackName String: Your callbackName used, created via API function libfilters:RegisterCallbackName 
 filterType Number: The LibFilzetrs filterType constant LF_* used
 stateStr String: SCENE_SHOWN "shown" or SCENE_HIDDEN "hidden" depending on the callback's purpose (OnShown, or OnHidden)
 isInGamepadMode Boolean: true if currently ingamepad mode, else it will be false
@@ -233,10 +233,10 @@ end
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
 --The callback name is build by the library prefix "LibFilters3-" (constant provided is LibFilters3.globalLibName) followed by <yourAddonName> and another "-", followed by the state of the filterPanel as the callback fires (can be either the constant SCENE_SHOWN or SCENE_HIDDEN), followed by "-" and the suffix is the filterType constant
 --of the panel.
---The library provides the API function libfilters:CreateCallbackName(uniqueAddonName, filterType, isShown) to generate the callback name for you. isShown is a boolean. 
+--The library provides the API function libFilters:RegisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab, raiseBeforeOtherAddonsCallbackName) to generate the callback name for you. isShown is a boolean. 
 --if true SCENE_SHOWN will be used, if false SCENE_HIDDEN will be used.
 --e.g. for LF_INVENTORY shown it would be
-local callbackNameInvShown = libfilters:CreateCallbackName("MyUniqueAddonName", LF_INVENTORY, true)
+local callbackNameInvShown = libfilters:RegisterCallbackName("MyUniqueAddonName", LF_INVENTORY, true)
 --Makes: "LibFilters3-shown-1"
 
 --The callbackFunction you register to it needs to provide the following parameters in the following order:

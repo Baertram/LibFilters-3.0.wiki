@@ -181,7 +181,7 @@ You can unregister a registered callbackName again by using the function
 --boolean inputType true = Gamepad, false= keyboard callback, leave empty for both!
 --nilable:String universalDeconActiveTab The active tab at the universal deconstruction panel that this callback should be raised for, e.g. "all", "armor", "weapons", "jewelry" or "enchanting"
 --Returns boolean wasRemoved true/false
-function LibFilters3:UnregisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab)
+LibFilters3:UnregisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab)
 </pre>
 
 

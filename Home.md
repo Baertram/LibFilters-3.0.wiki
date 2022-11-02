@@ -153,25 +153,44 @@ It does not differ between inventorySlot or bagId & slotIndex as normal filterFu
 
 
 ## Callbacks
-LibFilters provides callbacks that fire as a panel is shown/hidden. The test UI shows you as this happens e.g.
-You can register your own callback's callback function to run as the callback fires. The callbacks that can fire use the ESO scene callback shown/hidden constants SCENE_SHOWN and SCENE_HIDDEN (allthough not all callbacks for keyboard/gamepad mode will use scenes. They can depend on multiple different scenes/fragments/controls or even custom code).
+LibFilters provides callbacks that fire as a panel is shown/hidden. 
+You can register your own callback's callback function to run as the callback fires at the different supported LF* constant's panels show/hide.
+The callbacks that can fire use the ESO scene callback shown/hidden constants SCENE_SHOWN and SCENE_HIDDEN (allthough not all callbacks for keyboard/gamepad mode will use scenes. They can depend on multiple different scenes/fragments/controls or even custom code, just the constants SCENE_SHOWN and SCENE_HIDDEN are used internally to differe the OnShow and OnHide callbacks).
 
-You need a unique callback name (e.g. starting with your addonName and then the LibFilters filterType constant LF_* you want to register the callback with, followed by a string like SHOWN or HIDDEN (which the constants SCENE_SHOWN and SCENE_HIDDEN provide).
-You need to use the API function to create such a unique callback name first.
+You need a unique callback name (e.g. starting with your addonName and then the LibFilters filterType constant LF_* you want to register the callback for, followed by a string like SHOWN or HIDDEN (which the constants SCENE_SHOWN and SCENE_HIDDEN provide)
+You need to use the API function **libFilters:RegisterCallbackName** to create such a unique callback name first AND to register it's execution, so that you can use the CALLBACK_MANAGER of ESO to add a callbackFunction to this unique callbackName.
 <pre>
---Create the callbackname for a libFilters filterPanel shown/hidden callback
+---Create the callbackname for a libFilters filterPanel shown/hidden callback
+----It will add an entry in table LibFilters3.mapping.callbacks.registeredCallbacks[inputType][yourAddonName][universalDeconActiveTab][filterType][isShown]
+----number filterType needs to be a valid LF_* filterType constant
+----boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
+----boolean inputType true = Gamepad, false= keyboard callback, leave empty for both!
+----nilable:String universalDeconActiveTab The active tab at the universal deconstruction panel that this callback should be raised for, e.g. "all", "armor", "weapons", "jewelry" or "enchanting"
+----nilable:String raiseBeforeOtherAddonsCallbackName If this callbackName (of another addon) is given the callback should be raised after this callback was raised. The callbackName provided here must match the
+----> other parameters like filterType, isShown, inputType, universalDeconActiveTab!
+----Returns String callbackNameGenerated
+---->e.g. "LibFilters3-<yourAddonName>-shown-1" for SCENE_SHOWN and filterType LF_INVENTORY of addon <yourAddonName>
+LibFilters3:RegisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab, raiseBeforeOtherAddonsCallbackName)
+</pre>
+You can unregister a registered callbackName again by using the function
+<pre>
+--Remove an added callbackname for a libFilters filterPanel shown/hidden callback again
+--It will remove the entry in table LibFilters3.mapping.callbacks.registeredCallbacks[inputType][yourAddonName][universalDeconActiveTab][filterType][isShown]
 --number filterType needs to be a valid LF_* filterType constant
 --boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
---Returns String callbackNameGenerated
--->e.g. "LibFilters3-<yourAddonName>-shown-1" for SCENE_SHOWN and filterType LF_INVENTORY of addon <yourAddonName>
-libFilters:RegisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab, raiseBeforeOtherAddonsCallbackName)
+--boolean inputType true = Gamepad, false= keyboard callback, leave empty for both!
+--nilable:String universalDeconActiveTab The active tab at the universal deconstruction panel that this callback should be raised for, e.g. "all", "armor", "weapons", "jewelry" or "enchanting"
+--Returns boolean wasRemoved true/false
+function LibFilters3:UnregisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab)
 </pre>
-After that you need to register this callbackname in your addon via the CALLBACK_MANAGER of ESO:
+
+
+After registering a callbackName you need to register a callbackFunction to that callbackname in your addon via the CALLBACK_MANAGER of ESO:
 <pre>
-CALLBACK_MANAGER:RegisterCallback(callbackNameCreatedByLibFiltersAPI, yourCallbackFunctionForPanelShownOrHidden)
+CALLBACK_MANAGER:RegisterCallback(callbackNameCreatedByLibFiltersAPIFunctionRegisterCallbackName, yourCallbackFunctionForPanelShownOrHidden)
 </pre>
-The <callbackNameCreatedByLibFiltersAPI> is the name you have created via API function libfilters:RegisterCallbackName, for the show or hide callback of your addon's LF* constant!
-The callback function <yourCallbackFunctionForPanelShownOrHidden> you will use for panel shown or panel hidden usess the following parameters:
+The **callbackNameCreatedByLibFiltersAPIFunctionRegisterCallbackName** is the name you have created via API function libfilters:RegisterCallbackName, for the show or hide callback of your addon's LF* constant!
+The callback function **yourCallbackFunctionForPanelShownOrHidden** uses the following parameters:
 <pre>
 callbackName String: Your callbackName used, created via API function libfilters:RegisterCallbackName 
 filterType Number: The LibFilzetrs filterType constant LF_* used

@@ -229,7 +229,6 @@ The following example code initiates the library and adds a filter function to t
 ```lua
 === Hide items at the player backpack (inventory) ===
 
-<source lang="lua">
 --Call at EVENT_ADD_ON_LOADED as the library, once added to your addon's manifest .txt file tag ## DependsOn: LibFilters-3.0, will be ready then (loaded dependency before your addon was loaded)
 --Initi the library and it's API
 local libFilters = LibFilters3
@@ -283,7 +282,5 @@ end
 --Registering this callbackname in your addon is done via the CALLBACK_MANAGER
 CALLBACK_MANAGER:RegisterCallback(callbackNameInvShown, callbackFunctionForInvShown)
 CALLBACK_MANAGER:RegisterCallback(callbackNameInvHidden, callbackFunctionForInvHidden)
-</source>
-
 ```
 

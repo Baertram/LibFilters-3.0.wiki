@@ -42,5 +42,14 @@ Last updated: 2022-01-06
 ```
 
 **Attention:**
-_Universal Deconstruction_ got NO dedicated filterType!
-It will reuse the existing LF_SMITHING_DECONSTRUCT, LF_JEWELRY_DECONSTRUCT and LF_ENCHANTING_EXTRACTION depending on the currently selected tab at the universal deconstruction UI.
+The UniversalDeconstruction panel does not provide it's own LF_UNIVERSAL_DECON filterTypes as it is reusing the already provided filterTypes at the different UniversalDecon tabs "all", "weapons", "armor", "jewelry" and "enchantments":<br>
+```
+"all" = LF_SMITHING_DECONSTRUCT
+"weapons"  = LF_SMITHING_DECONSTRUCT
+"armor"  = LF_SMITHING_DECONSTRUCT
+"jewelry"  = LF_JEWELRY_DECONSTRUCT
+"enchantments"  = LF_ENCHANTING_EXTRACT
+```
+The callback API functions and other API functions (returning the currently active panel) will provide an addition return parameter returning the active UniversalDeconstruction tab if UniversalDecon panel is shown.<br>
+Else this additional return parameter will be nil!<br>
+<br>

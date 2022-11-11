@@ -1,6 +1,14 @@
 # API functions of LibFilters
 
 Last updated: 2022-11-11
+**The WIKI entries here might be outdated.**
+**!!!Please ALWAYS have a look at the file LibFilters-3.0/LibFilters-3.0.lua and search for!!!**
+```
+-- BEGIN LibFilters API functions BEGIN
+```
+!!!Below that searched string you will find the API functions with the most up2date parameters and comments!!!
+
+
 
 ## Filter types
 ```lua

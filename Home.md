@@ -227,6 +227,9 @@ You can use the API functions provided in LibFilters-3.0.lua, search for "BEGIN 
 The following example code initiates the library and adds a filter function to the normal player inventory, which will hide items which are bound.
 -> See file /test/test.lua for more examples.
 ```lua
+=== Hide items at the player backpack (inventory) ===
+
+<source lang="lua">
 --Call at EVENT_ADD_ON_LOADED as the library, once added to your addon's manifest .txt file tag ## DependsOn: LibFilters-3.0, will be ready then (loaded dependency before your addon was loaded)
 --Initi the library and it's API
 local libFilters = LibFilters3
@@ -242,11 +245,6 @@ local filterFuncForPlayerInv(inventorySlot)
   return IsItemLinkBound(itemLink)
 end
 
---Register a filterFunction to player inventory
-if not libFilters:IsFilterRegistered(myAddonUniqueFilterTag, LF_INVENTORY) then
-  libFilters:RegisterFilter(myAddonUniqueFilterTag, LF_INVENTORY, filterFuncForPlayerInv)
-end
-
 --At any time the filter should not be applied anymore (e.g. as the inventory LF_INVENTORY hides) you need to unregister the filter again.
 --LibFilters will keep all registered filterFuctions active until you manually unregister them! So make sure to register and unregister them properly if not needed anymore
 --The library provides callbacks for the filterTypes to get noticed as the filterTypes are shown/hidden.
@@ -257,6 +255,9 @@ end
 --e.g. for LF_INVENTORY shown it would be
 local callbackNameInvShown = libfilters:RegisterCallbackName("MyUniqueAddonName", LF_INVENTORY, true)
 --Makes: "LibFilters3-MyUniqueAddonName-shown-1"
+local callbackNameInvHidden = libfilters:RegisterCallbackName("MyUniqueAddonName", LF_INVENTORY, false)
+--Makes: "LibFilters3-MyUniqueAddonName-hidden-1"
+
 
 --The callbackFunction you register to it needs to provide the following parameters in the following order:
 --callbackName, filterType, stateStr, isInGamepadMode, fragmentOrSceneOrControl, lReferencesToFilterType, universalDeconSelectedTabNow
@@ -281,5 +282,8 @@ end
 
 --Registering this callbackname in your addon is done via the CALLBACK_MANAGER
 CALLBACK_MANAGER:RegisterCallback(callbackNameInvShown, callbackFunctionForInvShown)
+CALLBACK_MANAGER:RegisterCallback(callbackNameInvHidden, callbackFunctionForInvHidden)
+</source>
+
 ```
 

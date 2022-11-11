@@ -1,5 +1,7 @@
 # API functions of LibFilters
 
+Last updated: 2022-11-11
+
 ## Filter types
 ```lua
 --Returns number the minimum possible filteType
@@ -40,6 +42,8 @@ function libFilters:GetCurrentFilterTypeForInventory(inventoryType, noRefUpdate)
 
 -- Get the actually used filterType via the shown control/scene/userdata information
 -- returns number LF*_filterType
+--		   String universalDeconSelectedTabKey e.g. "all", "weapons", "armor", "jewelry", "enchantments" if the universal deconstruction panel is currently active
+-->		 (which re-usess LF_SMITHING_DECONSTRUCT, LF_JEWELRY_DECONSTRUCT and LF_ENCHANTING_EXTRACT)
 function libFilters:GetCurrentFilterType()
 
 
@@ -195,6 +199,7 @@ function libFilters:GetHelpers()
 -- Get reference (inventory, layoutData, scene, fragment, control, etc.) where the number filterType was assigned to, and
 --it's filterFunction was added to the constant "defaultOriginalFilterAttributeAtLayoutData" (.additionalFilter)
 -- returns table referenceVariablesOfLF_*filterType { [NumericalNonGapIndex e.g.1] = inventory/layoutData/scene/control/userdata/etc., [2] = inventory/layoutData/scene/control/userdata/etc., ... }
+--If the filterType passed in is a UniversalDeconstruction supported one, 2nd return parameter "universalDeconRef" will be a table with the reference varable to the UniversalDeconstruction panel
 function libFilters:GetFilterTypeReferences(filterType, isInGamepadMode)
 
 
@@ -203,6 +208,7 @@ function libFilters:GetFilterTypeReferences(filterType, isInGamepadMode)
 -- OPTIONAL parameter boolean isInGamepadMode: Check with gamepad mode or keyboard. Leave empty to let it be determined automatically
 -- returns table currentlyShownReferenceVariablesOfLF_*filterType { [1] = control/scene/userdata/inventory number, [2] = control/scene/userdata/inventory number, ... },
 --		   number filterType
+--		   nilable:String universalDeconSelectedTabKey
 function libFilters:GetCurrentFilterTypeReference(filterType, isInGamepadMode)
 ```
 
@@ -217,6 +223,7 @@ function libFilters:IsInventoryShown()
 --Is the companion inventory control shown
 --returns boolean isShown
 function libFilters:IsCompanionInventoryShown()
+
 
 --Is the character control shown
 --returns boolean isShown
@@ -289,6 +296,11 @@ function libFilters:IsEnchantingShown(enchantingMode)
 -- alchemy mode must be set at the alchemy panel, if it is shown, to return true
 --return boolean isShown, number alchemyMode, userdata/control/scene/fragment whatHasBeenDetectedToBeShown
 function libFilters:IsAlchemyShown(alchemyMode)
+
+--Check if the Universal Deconstruction panel is shown
+--returns boolean isShown
+--sceneReference UniversalDeconstructionScene (gamepad or keyboard mode)
+function libFilters:IsUniversalDeconstructionPanelShown(isGamepadMode)
 ```
 
 ##  Special API
@@ -304,13 +316,40 @@ function libFilters:SetResearchLineLoopValues(fromResearchLineIndex, toResearchL
 --e.g. LF_MAIL_SEND, LF_TRADE, LF_GUILDSTORE_SELL, LF_GUILDBANK_DEPOSIT, LF_BANK_DEPOSIT, LF_HOUSE_BANK_DEPOSIT
 --Will return boolean true if CBE is enabled and a supported parent filterType panelis shown. Else returns false
 function libFilters:IsCraftBagExtendedParentFilterType(filterTypesToCheck)
+
+--Is the vanillaUI CraftBag shown
+--returns boolean isShown
+function libFilters:IsVanillaCraftBagShown()
+
+--Is any CraftBag shown, vanilla UI or CraftBagExtended
+--returns boolean isShown
+function libFilters:IsCraftBagShown()
 ```
+
 
 ## Callback API
 ```lua
 --Create the callbackname for a libFilters filterPanel shown/hidden callback
+----It will add an entry in table LibFilters3.mapping.callbacks.registeredCallbacks[inputType][yourAddonName][universalDeconActiveTab][filterType][isShown]
+----number filterType needs to be a valid LF_* filterType constant
+----boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
+----boolean inputType true = Gamepad, false= keyboard callback, leave empty for both!
+----nilable:String universalDeconActiveTab The active tab at the universal deconstruction panel that this callback should be raised for, e.g. "all", "armor", "weapons", "jewelry" or "enchanting"
+----nilable:String raiseBeforeOtherAddonsCallbackName If this callbackName (of another addon) is given the callback should be raised after this callback was raised. The callbackName provided here must match the
+----> other parameters like filterType, isShown, inputType, universalDeconActiveTab!
+----Returns String callbackNameGenerated
+---->e.g. "LibFilters3-<yourAddonName>-shown-1" for SCENE_SHOWN and filterType LF_INVENTORY of addon <yourAddonName>
+function libFilters:RegisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab, raiseBeforeOtherAddonsCallbackName)
+
+
+--Remove an added callbackname for a libFilters filterPanel shown/hidden callback again
+--It will remove the entry in table LibFilters3.mapping.callbacks.registeredCallbacks[inputType][yourAddonName][universalDeconActiveTab][filterType][isShown]
 --number filterType needs to be a valid LF_* filterType constant
---boolean isShown true means SCENE_SHOWn will be used, and false means SCENE_HIDDEN will be used for the callbackname
---Returns String callbackNameGenerated
-function libFilters:CreateCallbackName(filterType, isShown)
+--boolean isShown true means SCENE_SHOWN will be used, and false means SCENE_HIDDEN will be used for the callbackname
+--boolean inputType true = Gamepad, false= keyboard callback, leave empty for both!
+--nilable:String universalDeconActiveTab The active tab at the universal deconstruction panel that this callback should be raised for, e.g. "all", "armor", "weapons", "jewelry" or "enchanting"
+--Returns boolean wasRemoved true/false
+function libFilters:UnregisterCallbackName(yourAddonName, filterType, isShown, inputType, universalDeconActiveTab)
+
+
 ```

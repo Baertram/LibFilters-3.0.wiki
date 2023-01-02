@@ -137,7 +137,12 @@ function libFilters:GetFilterTagCallbacks(filterTag, filterType, compareToLowerC
 function libFilters:GetFilterTagPatternCallbacks(filterTagPattern, filterType, compareToLowerCase)
 
 
-## Filter update / refresh of (inventory/crafting/...) list
+##  Panel updaters (apply the registered filters/remove the unregistered filters)
+Registered/Unregistered filters only apply to the panels/inventories/scenes/fragments/controls/userdata as you refresh/update them via their methods.<br>
+LibFilters provides updater methods to do that for you, which you can manually call as you need them (e.g. via libFilters:RequestUpdate(LF*_filterTypeConstant).<br>
+
+
+### Filter update / refresh of (inventory/crafting/...) list
 --Will call the updater function of number filterType, read from table "libFilters.mapping.inventoryUpdaters", depending
 --on keyboard/gamepad mode.
 --It will overwrite updaters of the same filterType which have been called within 10 milliseconds, so that they are not
@@ -178,6 +183,14 @@ function libFilters:GetUpdaterCallback(updaterName)
 -- Get the updater function used for updating/refresh of the inventories etc., by help of a number filterType
 -- returns nilable:function updaterFunction(OPTIONAL filterType)
 function libFilters:GetFilterTypeUpdaterCallback(filterType)
+```
+
+### Filter update of specil panels
+```lua
+--Update the normal filters (LF_SMITHING_RESEARCH / LF_JEWELRY_RESEARCH) and the horizontal scrollbar filters
+-- (fromResearcLineIndex, toResearchLineIndex, skipTable) for the crafting researchPanel
+--OPTIONAL parameter number delay will add a delay to the call of the updater function
+function libFilters:RequestUpdateForResearchFilters(delay)
 ```
 
 ##  API to get library internal tables, variables and other constants

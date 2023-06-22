@@ -11,30 +11,45 @@ Check the wording/glossary Wiki page for more descriptions.
 
 What are you trying to filter? Inventory items, right?
 And filter = hide them? So that any process will not find them anymore, or so that the UI does not show them anymore? 
-A filter in vanilla ESOUI code is "hide them", and LibFilters does the same: A filterFunction is added to existing filterFunctions (many addons can register different ones and vanilla code uses filter too like "is bound-> hide at guild bank deposit) and all are executed in combination. Any of them says "no" -> Item is filtered = hidden!
-Inventory lists at the UI filter the items and hide them, like ZOs vanilla "locked items" at deconstruction does
-The same filter functions return IsLocked = true then so API calls to them will return "do not use, they are locked" for any API calls without the UI too
-LibFilters hooks into the very same API functions, or depending on the panel it's not even needed to hook them as e.g. at PLAYER_INVENTORY's "fragments" (e.g. fragment_bank_deposit, or fragment_inventory) the vanilla filters are placed into a subtable .additionalFilter and the API filter functions just run each function inside that .additionalFilter table -> filtering the items for UI and API. So if you add new filter functions there to .additionalFilter the vanila code will call and use them too -> and that's what LibFilters3:RegisterFilter exactly does! Panels are defined with a constant number, e.g. LF_INVENTORY, or LF_SMITHING_DECONSTRUCT etc.
-This .additionalFilter concept was designed by ZOs but unfortunately only for the inventory and bank and craftbag (and even there it was buggy a long time).
-But not crafting tables or new universal decon, nor vendors buy or any other panel.
-So Libfilters circumvented that shortcoming to add the .additionalFilter table to e.g. SMITHING.deconstructionPanel.inventory or improvementPanel.inventory (I think it was) and override/hook the API functions of the filters to use that new .additionalFilter table too, just like PLAYER_INVENTORY does already by ZOS
-ZOs never actually added the .additionalFilter table to their API functions until now, which is a shame! Should be easily doable and would unstress everything AND make LibFilters strip that "API function hooks and overriding" :( But well, maybe one day....
-So basically IF you want to hide items from UI and API return values use that library to do so. It supports keyboard and gamepad and about all panels that use items.
-Only non supported so far are "crafting create" panels I think (though Enchanting and Alchemy is supported already, maybe others too. Not sure anymore. Actually the SMITHING create never used any filters so I guess it's not working yet).
-Hope I could explain a bit of the complex logic in this short info post ;)
-btw the API filter functions I mentioned: You can find them all in LibFilters/helpers.lua, so you can check if those are the same functions that you hooked to filter your items (which I assume you did as other methods do not really "properly" work). So please change your code and use LibFilters3 instead of re-re-hooking and overwriting them and make other popular addons like AdvancedFilters maybe break that way
-API functions for filters are often called something like AddItemToSlot in gamepad mode, or DoesItemPassFilter for other crafting stuff, or they are local functions just added to the fragment's/controls/inventory's .additionalFilter tabel, where any default inventory filter function reads them and runs them.
+A filter in vanilla ESOUI code is "hide them", and LibFilters does the same: A filterFunction is added to existing filterFunctions (many addons can
+register different ones and vanilla code uses filter too like "is bound-> hide at guild bank deposit) and all are executed in combination.
+Any of them says "no" -> Item is filtered = hidden!
+
+Inventory lists at the UI filter the items and hide them, like ZOs vanilla "locked items" at deconstruction does.
+The same filter functions return IsLocked = true then so API calls to them will return "do not use, they are locked" for any API calls without the UI
+too. LibFilters hooks into the very same API functions, or depending on the panel it's not even needed to hook them as e.g. at PLAYER_INVENTORY's
+"fragments"' layoutData (e.g. fragment_bank_deposit, or fragment_inventory) the vanilla filters are placed into a subtable .additionalFilter 
+and the API filter functions just run each function inside that .additionalFilter table -> filtering the items for UI and API.
+So if you add new filter functions there to .additionalFilter the vanila code will call and use them too 
+-> and that's what LibFilters3:RegisterFilter exactly does! 
+
+Panels are defined with a constant number (filterType, see below), e.g. LF_INVENTORY, or LF_SMITHING_DECONSTRUCT etc.
+This .additionalFilter concept was designed by ZOs but unfortunately only for the inventory and bank and craftbag (and even there it was buggy a long
+time). But not crafting tables or new universal decon, nor vendors buy or any other panel.
+LibFilters circumvented that shortcoming to add the .additionalFilter table to e.g. SMITHING.deconstructionPanel.inventory or improvementPanel.inventory
+(I think it was) and override/hook the API functions of the filters to use that new .additionalFilter table too, just like PLAYER_INVENTORY does already
+by ZOS.
+ZOs never actually added the .additionalFilter table to their API functions until now, which is a shame! Should be easily doable and would unstress
+everything AND make LibFilters strip that "API function hooks and overriding" :( But well, maybe one day....
+
+So basically IF you want to hide items from UI and API return values: use that library to do so. It supports keyboard and gamepad and about all panels
+that use items.
+Only non supported so far are "crafting create" panels I think (though Enchanting and Alchemy is supported already, maybe others too.
+Actually the SMITHING create never used any filters so I guess it's not working yet). 
+
+The API filter functions I mentioned: You can find them all in LibFilters/helpers.lua, so you can check if those are the same functions that you hooked
+to filter your items (which I assume you did as other methods do not really "properly" work). 
+API functions for filters are often called something like AddItemToSlot in gamepad mode, or DoesItemPassFilter for other crafting stuff, or they are
+local functions just added to the fragment's/controls/inventory's .additionalFilter table, where any default inventory filter function reads them and
+runs them.
+
+Added to .additionalFilter table:
 https://github.com/esoui/esoui/blob/2fee0ac3123eed00eb10b734fe6d1b13b6692aef/esoui/ingame/inventory/inventory.lua#L2137
 
-[esoui/esoui/ingame/inventory/inventory.lua at 2fee0ac3123eed00eb10b734fe6d1b13b6692aef · esoui/esoui](https://github.com/esoui/esoui/blob/2fee0ac3123eed00eb10b734fe6d1b13b6692aef/esoui/ingame/inventory/inventory.lua#L2137) - GitHub
-ESOUI is the Lua source code of the ZenimaxOnline's MMORPG "The Elder Scrolls Online" - esoui/esoui/ingame/inventory/inventory.lua at 2fee0ac3123eed00eb10b734fe6d1b13b6692aef ·
-Baertram
 Run then by: https://github.com/esoui/esoui/blob/2fee0ac3123eed00eb10b734fe6d1b13b6692aef/esoui/ingame/inventory/inventory.lua#L1725
-
-[esoui/esoui/ingame/inventory/inventory.lua at 2fee0ac3123eed00eb10b734fe6d1b13b6692aef · esoui/esoui](https://github.com/esoui/esoui/blob/2fee0ac3123eed00eb10b734fe6d1b13b6692aef/esoui/ingame/inventory/inventory.lua#L1725) - GitHub
-ESOUI is the Lua source code of the ZenimaxOnline's MMORPG "The Elder Scrolls Online" - esoui/esoui/ingame/inventory/inventory.lua at 2fee0ac3123eed00eb10b734fe6d1b13b6692aef ·
 local function DoesSlotPassAdditionalFilter(slot, currentFilter, additionalFilter)
 Which is called from: function ZO_InventoryManager:ShouldAddSlotToList(inventory, slot)
+
 
 ## LibFilters uses filterTypes (constant number for a dedicated panel/inventory ##
 
